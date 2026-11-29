@@ -178,7 +178,22 @@ export default async function Home() {
               className="animate-fade-up text-5xl font-bold leading-[1.02] tracking-tight text-white sm:text-6xl md:text-7xl"
               style={{ animationDelay: "80ms" }}
             >
-              Trade smarter with <span className="text-brand-500">real education</span>
+              Trade smarter with{" "}
+              <span className="text-brand-500">
+                real{" "}
+                <span className="relative inline-block whitespace-nowrap">
+                  education
+                  {/* Hand-drawn swoosh under the word, tapered at both ends */}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 300 40"
+                    preserveAspectRatio="none"
+                    className="pointer-events-none absolute -bottom-[0.28em] left-[-4%] h-[0.32em] w-[112%] fill-current"
+                  >
+                    <path d="M2 20 C 70 38, 190 42, 298 3 C 220 26, 110 30, 2 20 Z" />
+                  </svg>
+                </span>
+              </span>
             </h1>
             <p
               className="mt-6 max-w-xl animate-fade-up text-base leading-relaxed text-zinc-300 sm:text-lg"

@@ -86,14 +86,14 @@ export const upcomingEvents: EventItem[] = [
   {
     id: "practical-forex-conference-dec-2026",
     campaign: "practical-dec2026",
-    title: "Practical Forex Conference",
-    date: "Saturday, December 5, 2026 · 11:00 AM GMT",
-    dateISO: "2026-12-05T11:00:00Z",
+    title: "Beyond the Charts Masterclass",
+    date: "Saturday, December 12, 2026 · 11:00 AM GMT (prompt)",
+    dateISO: "2026-12-12T11:00:00Z",
     location: "Kakalika Plaza, Spintex, Accra",
     free: true,
-    presentedBy: "Scout FX × HFM",
+    presentedBy: "Scout FX",
     description:
-      "A hands-on forex conference with Coach Emma: the risk management and trading psychology that keep you in the game, then a practical trading session on real charts. Free to attend, in person at Kakalika Plaza, Spintex.",
+      "A masterclass with Coach Emma that goes beyond the charts: how the market really moves, executing trades properly, the psychology that keeps you disciplined, and the risk management that keeps you in the game. Free to attend, in person at Kakalika Plaza, Spintex.",
     hero: {
       images: [
         { src: "/events/forex-trading-conference-2026/photo-audience.webp", alt: "Attendees listening at the Scout FX Forex Trading Conference", position: "50% 40%" },
@@ -109,21 +109,25 @@ export const upcomingEvents: EventItem[] = [
         { src: "/events/forex-trading-conference-2026/tall-stage.webp", alt: "Speakers at the front of the room at the Scout FX conference" },
       ],
       headline: "Learn it. Practise it. Trade it.",
-      text: "Real charts, real risk rules and a room full of traders like you. This is our last conference; the next seat is yours.",
+      text: "Real charts, real risk rules and a room full of traders like you. Seats are free, but you need to register for yours.",
     },
-    agendaIntro: "What we'll cover on the day: the risk and mindset rules behind every trade, then trading it for real.",
+    agendaIntro: "What you'll learn on the day, from how the market moves to the rules that keep you trading.",
     agenda: [
       {
-        title: "Risk Management",
-        blurb: "How much to risk per trade, where to put your stop, and sizing positions so one loss never wipes you out.",
+        title: "Mastering Market Dynamics",
+        blurb: "What actually moves price, how to read market structure, and knowing when the market is worth trading.",
+      },
+      {
+        title: "Proper Trading Execution",
+        blurb: "Planning a trade before you take it: entries, stop-losses and exits worked through on real charts.",
       },
       {
         title: "Trading Psychology",
         blurb: "Handling fear, greed and the urge to revenge-trade, and building habits that keep you disciplined.",
       },
       {
-        title: "Practical Trading Session",
-        blurb: "Real setups worked through on live charts, from spotting the trade to entry, stop-loss and exit.",
+        title: "Risk Management",
+        blurb: "How much to risk per trade, where to put your stop, and sizing positions so one loss never wipes you out.",
       },
     ],
     speakers: [
@@ -132,17 +136,17 @@ export const upcomingEvents: EventItem[] = [
         role: "Financial Market Expert",
         tag: "Host",
         photo: "/speakers/coach-emma.jpg",
-        bio: "Coach Emma leads the whole day, taking you through live trades step by step and the risk and mindset rules behind them, with time for your questions.",
+        bio: "Coach Emma leads the masterclass, taking you through market dynamics, trade execution, psychology and risk management step by step, with time for your questions.",
       },
     ],
     faqs: [
       {
-        q: "Is the conference really free?",
+        q: "Is the masterclass really free?",
         a: "Yes. Entry is free, but you need to register so we can reserve your seat and send your ticket.",
       },
       {
         q: "Where and when is it?",
-        a: "Saturday, December 5, 2026 at 11:00 AM GMT, at Kakalika Plaza, Spintex. Arriving 20–30 minutes early makes check-in smoother.",
+        a: "Saturday, December 12, 2026 at 11:00 AM GMT, at Kakalika Plaza, Spintex. We start promptly at 11, so arriving 20–30 minutes early makes check-in smoother.",
       },
       {
         q: "How do I get my ticket?",
