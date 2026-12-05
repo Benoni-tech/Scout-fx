@@ -1,9 +1,27 @@
 import { randomBytes } from "crypto";
 import QRCode from "qrcode";
 
-export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://scoutsfx.com"
-).replace(/\/$/, "");
+const DEFAULT_SITE_URL = "https://scoutsfx.com";
+
+/**
+ * The site's own address, used in ticket QR codes, email links, canonical tags and the
+ * sitemap. A mistyped NEXT_PUBLIC_SITE_URL (e.g. "https://scoutsfxcom") would quietly
+ * break all of those, so anything that isn't a real http(s) address with a dotted
+ * hostname (or localhost) falls back to the live domain.
+ */
+function siteUrl(raw = process.env.NEXT_PUBLIC_SITE_URL) {
+  try {
+    const url = new URL((raw ?? "").trim());
+    const hostOk = url.hostname === "localhost" || /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(url.hostname);
+    if (/^https?:$/.test(url.protocol) && hostOk) return url.origin;
+  } catch {}
+  if (raw) console.error(`NEXT_PUBLIC_SITE_URL "${raw}" isn't a valid site address; using ${DEFAULT_SITE_URL}.`);
+  return DEFAULT_SITE_URL;
+}
+
+export const SITE_URL = siteUrl();
+
+export { TICKET_VERSION } from "@/lib/ticketVersion";
 
 export type Rsvp = {
   id: string; // also the ticket code

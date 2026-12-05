@@ -9,6 +9,7 @@ import ShareLinks from "@/components/admin/ShareLinks";
 import RegistrationSwitch from "@/components/admin/RegistrationSwitch";
 import { SOURCE_LABELS } from "@/lib/utm";
 import { nameKey, normalizeGhanaPhone } from "@/lib/validation";
+import { TICKET_VERSION } from "@/lib/ticketVersion";
 
 type Row = {
   id: string;
@@ -28,6 +29,7 @@ type Row = {
   cancelledBy?: string | null;
   ticketEmail?: "sent" | "failed" | "bounced";
   ticketEmailError?: string | null;
+  ticketVersion?: number;
   createdAt: string;
 };
 
@@ -126,7 +128,8 @@ export default function AdminEventsPage() {
     if (/daily_quota/.test(code)) return "daily email limit reached";
     if (/monthly_quota/.test(code)) return "monthly email limit reached";
     if (/rate_limit/.test(code)) return "too many at once";
-    if (/validation/.test(code)) return "address rejected";
+    // Resend also uses this name for "domain not verified", so it's not always the address.
+    if (/validation/.test(code)) return "rejected by Resend: check the domain in Resend, or the address";
     if (code === "unknown") return "server error";
     return code;
   }
@@ -143,22 +146,40 @@ export default function AdminEventsPage() {
   // Tickets whose email didn't go out (e.g. the daily email limit was reached).
   const emailFailed = active.filter((r) => r.ticketEmail === "failed").length;
 
-  async function resendTickets(row?: Row) {
+  // Tickets emailed before the current ticket version (e.g. with a broken QR link), not yet used.
+  const outdatedTickets = active.filter((r) => !r.attended && (r.ticketVersion ?? 1) < TICKET_VERSION).length;
+
+  /**
+   * One ticket (row), every failed one, or (outdated) an updated ticket to everyone holding
+   * an old one. The server sends a batch per call, so keep calling while it makes progress.
+   */
+  async function resendTickets(row?: Row, outdated = false) {
     const msg = row
       ? `Email ${row.name}'s ticket to ${row.email} again?`
-      : `Email the ${emailFailed} ticket(s) that failed to send?`;
+      : outdated
+        ? `Email an updated ticket to ${outdatedTickets} registrant(s)? Their earlier ticket's QR code may not scan. This uses ${outdatedTickets} of your Resend email allowance.`
+        : `Email the ${emailFailed} ticket(s) that failed to send?`;
     if (!confirm(msg)) return;
-    setBusyId(row?.id ?? "resend-all");
-    const res = await authFetch("/api/admin/rsvps/resend-tickets", {
-      method: "POST",
-      body: JSON.stringify({ eventId, code: row?.id }),
-    });
-    const data = await res.json().catch(() => ({}));
+    const busy = row?.id ?? (outdated ? "resend-outdated" : "resend-all");
+    setBusyId(busy);
+    let sent = 0;
+    let data: { error?: string; sent?: number; remaining?: number; stoppedAtLimit?: boolean } = {};
+    let ok = true;
+    for (;;) {
+      const res = await authFetch("/api/admin/rsvps/resend-tickets", {
+        method: "POST",
+        body: JSON.stringify({ eventId, code: row?.id, outdated }),
+      });
+      data = await res.json().catch(() => ({}));
+      if (!res.ok) { ok = false; break; }
+      sent += data.sent ?? 0;
+      if (row || data.stoppedAtLimit || !data.remaining || !data.sent) break;
+    }
     setBusyId("");
-    if (!res.ok) alert(data?.error || "Couldn't send.");
+    if (!ok) alert(data?.error || "Couldn't send.");
     else
       alert(
-        `Sent: ${data.sent}. Still not sent: ${data.remaining}.` +
+        `Sent: ${sent}. Still not sent: ${data.remaining ?? 0}.` +
           (data.stoppedAtLimit ? "\n\nStopped: the email limit has been reached. Try again later (or after upgrading Resend)." : "")
       );
     load();
@@ -286,6 +307,17 @@ export default function AdminEventsPage() {
               >
                 {busyId === "resend-all" ? <Loader2 className="h-4 w-4 animate-spin" /> : <MailWarning className="h-4 w-4" />}
                 Send missing tickets ({emailFailed})
+              </button>
+            )}
+            {outdatedTickets > 0 && (
+              <button
+                onClick={() => resendTickets(undefined, true)}
+                disabled={busyId === "resend-outdated"}
+                title="Email a fresh ticket (working QR code) to everyone who registered before the fix and hasn't checked in"
+                className="flex items-center gap-1.5 rounded-full border border-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/5 disabled:opacity-50"
+              >
+                {busyId === "resend-outdated" ? <Loader2 className="h-4 w-4 animate-spin" /> : <MailWarning className="h-4 w-4" />}
+                Send updated tickets ({outdatedTickets})
               </button>
             )}
             <button

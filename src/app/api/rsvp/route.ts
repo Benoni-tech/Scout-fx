@@ -3,7 +3,7 @@ import { readFormBody } from "@/lib/requestGuard";
 import { registrationOpenNow } from "@/lib/registration";
 import { getAdminDb } from "@/lib/firebaseAdmin";
 import { getEventById } from "@/lib/events";
-import { generateTicketCode, Rsvp } from "@/lib/tickets";
+import { generateTicketCode, Rsvp, TICKET_VERSION } from "@/lib/tickets";
 import { sendTicketEmail } from "@/lib/emails";
 import { EmailError } from "@/lib/resend";
 import { rateLimit, isHoneypotFilled } from "@/lib/rateLimit";
@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
         try {
           await sendTicketEmail({ ...(prev as Omit<Rsvp, "id">), id: doc.id }, event);
           const now = new Date().toISOString();
-          await doc.ref.update({ lastTicketSentAt: now, ticketEmail: "sent", ticketEmailAt: now, ticketEmailError: null });
+          await doc.ref.update({ lastTicketSentAt: now, ticketEmail: "sent", ticketEmailAt: now, ticketEmailError: null, ticketVersion: TICKET_VERSION });
         } catch (emailErr) {
           console.error("Resend ticket re-send failed:", emailErr);
         }
@@ -120,7 +120,7 @@ export async function POST(req: NextRequest) {
       console.error("Resend ticket email failed:", emailErr);
     }
     await ref
-      .update({ ticketEmail: emailSent ? "sent" : "failed", ticketEmailAt: new Date().toISOString(), ticketEmailError: sendFailure })
+      .update({ ticketEmail: emailSent ? "sent" : "failed", ticketEmailAt: new Date().toISOString(), ticketEmailError: sendFailure, ...(emailSent && { ticketVersion: TICKET_VERSION }) })
       .catch((e) => console.error("Couldn't record ticket email status:", e));
 
     return NextResponse.json({ ok: true, ticketCode: id, emailSent });

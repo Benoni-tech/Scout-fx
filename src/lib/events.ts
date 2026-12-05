@@ -87,13 +87,13 @@ export const upcomingEvents: EventItem[] = [
     id: "practical-forex-conference-dec-2026",
     campaign: "practical-dec2026",
     title: "Beyond the Charts Masterclass",
-    date: "Saturday, December 12, 2026 · 11:00 AM GMT (prompt)",
+    date: "Saturday, December 12, 2026 · 11:00 AM GMT",
     dateISO: "2026-12-12T11:00:00Z",
     location: "Kakalika Plaza, Spintex, Accra",
     free: true,
     presentedBy: "Scout FX",
     description:
-      "A masterclass with Coach Emma that goes beyond the charts: how the market really moves, executing trades properly, the psychology that keeps you disciplined, and the risk management that keeps you in the game. Free to attend, in person at Kakalika Plaza, Spintex.",
+      "A masterclass with Coach Emma on market dynamics, trade execution, trading psychology and risk management. It goes beyond the charts: how the market really moves, and the discipline and risk rules that keep you in the game. Free to attend, in person at Kakalika Plaza, Spintex.",
     hero: {
       images: [
         { src: "/events/forex-trading-conference-2026/photo-audience.webp", alt: "Attendees listening at the Scout FX Forex Trading Conference", position: "50% 40%" },

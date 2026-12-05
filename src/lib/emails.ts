@@ -78,11 +78,18 @@ function detailRow(label: string, value: string) {
 }
 
 /** HTML for the ticket email; the ticket image is referenced as cid:ticket. */
-export function ticketEmailHtml(rsvp: Pick<Rsvp, "id" | "name">, event: EventItem) {
+export function ticketEmailHtml(rsvp: Pick<Rsvp, "id" | "name">, event: EventItem, updated = false) {
   const name = escapeHtml(rsvp.name);
   const firstName = escapeHtml(rsvp.name.split(" ")[0] || rsvp.name);
 
   const body = `
+    ${
+      updated
+        ? `<p style="margin:0 0 24px; padding:14px 16px; border:1px solid ${Y}; border-radius:14px; font-size:14px; line-height:1.6; color:#FFFFFF;">
+      <strong>This is your updated ticket.</strong> Please use this one at the gate and delete any earlier ticket from us, as its QR code may not scan.
+    </p>`
+        : ""
+    }
     <p style="margin:0; font-size:12px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:${Y};">You're registered</p>
     <h1 style="margin:10px 0 0; font-size:28px; line-height:1.15; font-weight:800; letter-spacing:-0.5px; color:#FFFFFF;">See you there, ${firstName}.</h1>
     <p style="margin:14px 0 0; font-size:15px; line-height:1.65; color:#A1A1AA;">
@@ -114,18 +121,19 @@ export function ticketEmailHtml(rsvp: Pick<Rsvp, "id" | "name">, event: EventIte
   });
 }
 
-export async function sendTicketEmail(rsvp: Rsvp, event: EventItem) {
+/** Sends the ticket email. `updated` marks it as a replacement for an earlier, faulty ticket. */
+export async function sendTicketEmail(rsvp: Rsvp, event: EventItem, { updated = false } = {}) {
   const png = await ticketImagePng(rsvp, event);
 
   await sendEmail({
     from: FROM_EMAIL,
     to: rsvp.email,
     replyTo: REPLY_TO_EMAIL,
-    subject: `Your ticket: ${event.title}`,
+    subject: `${updated ? "Your updated ticket" : "Your ticket"}: ${event.title}`,
     attachments: [
       { filename: `scoutfx-ticket-${rsvp.id}.png`, content: png, inlineContentId: "ticket" },
     ],
-    html: ticketEmailHtml(rsvp, event),
+    html: ticketEmailHtml(rsvp, event, updated),
   });
 }
 
