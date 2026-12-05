@@ -1,6 +1,7 @@
 import { ScanLine } from "lucide-react";
 import { Container } from "@/components/ui";
 import CodeEntry from "@/components/admin/CodeEntry";
+import TicketScanner from "@/components/admin/TicketScanner";
 
 export default function CheckinPage() {
   return (
@@ -11,11 +12,14 @@ export default function CheckinPage() {
         </div>
         <h1 className="mt-4 text-2xl font-extrabold text-white">Gate check-in</h1>
         <p className="mt-2 text-sm leading-relaxed text-zinc-400">
-          Point your phone camera at the guest&apos;s QR code and tap the link
-          that appears. It opens their ticket here so you can admit them. Stay
-          signed in on this phone.
+          Tap Scan ticket and point the camera at the guest&apos;s QR code. Their
+          ticket opens here so you can admit them. Works with every ticket,
+          including older ones. Stay signed in on this phone.
         </p>
-        <p className="mt-6 text-sm font-semibold text-white">
+        <div className="mt-6">
+          <TicketScanner />
+        </div>
+        <p className="mt-8 text-sm font-semibold text-white">
           QR won&apos;t scan? Type the code under it:
         </p>
         <div className="mt-3">
