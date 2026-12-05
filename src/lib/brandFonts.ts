@@ -7,12 +7,15 @@ type Font = { name: string; data: Buffer; weight: 400 | 700 | 800; style: "norma
 // Included in serverless bundles via outputFileTracingIncludes in next.config.ts.
 let fonts: Promise<Font[]> | undefined;
 export function loadFonts() {
-  return (fonts ??= Promise.all(
+  fonts ??= Promise.all(
     ([400, 700, 800] as const).map(async (weight) => ({
       name: "Manrope",
       data: await readFile(join(process.cwd(), "src/lib/fonts", `manrope-${weight}.woff`)),
       weight,
       style: "normal" as const,
     }))
-  ));
+  );
+  // Don't keep a failed load: otherwise one bad read fails every ticket on this server until it restarts.
+  fonts.catch(() => (fonts = undefined));
+  return fonts;
 }

@@ -27,7 +27,14 @@ export class EmailError extends Error {
  * so calling it directly would treat a failed send as delivered.
  */
 export async function sendEmail(payload: Parameters<Resend["emails"]["send"]>[0]) {
-  const { data, error } = await getResend().emails.send(payload);
+  let { data, error } = await getResend().emails.send(payload);
+  // Resend allows only a few requests per second, so a burst of sign-ups (e.g. right
+  // after a broadcast) can trip it. That limit clears within a second: wait and retry
+  // twice. Daily/monthly quota errors are not retried; they won't clear today.
+  for (let attempt = 1; attempt <= 2 && error && /rate_limit/i.test(error.name); attempt++) {
+    await new Promise((r) => setTimeout(r, 1000 * attempt + Math.random() * 500));
+    ({ data, error } = await getResend().emails.send(payload));
+  }
   if (error || !data) throw new EmailError(error?.message ?? "No response from Resend", error?.name ?? "unknown");
   return data.id;
 }

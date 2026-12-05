@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/tickets/[code]/image": ["./src/lib/fonts/**"],
     "/api/rsvp": ["./src/lib/fonts/**"],
+    // admin "Retry email" / "Send missing tickets" render the same ticket image
+    "/api/admin/rsvps/resend-tickets": ["./src/lib/fonts/**"],
     // link-preview images (opengraph-image.tsx) use the same font
     "/opengraph-image*": ["./src/lib/fonts/**"],
     "/**/opengraph-image*": ["./src/lib/fonts/**"],

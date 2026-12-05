@@ -121,11 +121,21 @@ export default function AdminEventsPage() {
     return new Set([...seen].filter(([, n]) => n > 1).map(([k]) => k));
   }, [active]);
 
+  /** Resend's error name in plain words, so admins can see why a ticket email didn't go out. */
+  function emailErrorLabel(code: string) {
+    if (/daily_quota/.test(code)) return "daily email limit reached";
+    if (/monthly_quota/.test(code)) return "monthly email limit reached";
+    if (/rate_limit/.test(code)) return "too many at once";
+    if (/validation/.test(code)) return "address rejected";
+    if (code === "unknown") return "server error";
+    return code;
+  }
+
   function flagsOf(r: Row) {
     const flags: string[] = [];
     if (!normalizeGhanaPhone(r.whatsapp)) flags.push("Non-Ghana number");
     if (!r.cancelled && repeatedNames.has(nameKey(r.name))) flags.push("Possible duplicate");
-    if (!r.cancelled && r.ticketEmail === "failed") flags.push("Ticket email failed");
+    if (!r.cancelled && r.ticketEmail === "failed") flags.push(`Ticket email failed${r.ticketEmailError ? ` (${emailErrorLabel(r.ticketEmailError)})` : ""}`);
     if (!r.cancelled && r.ticketEmail === "bounced") flags.push("Email bounced");
     return flags;
   }
